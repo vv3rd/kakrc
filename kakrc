@@ -1,3 +1,4 @@
+set-option global startup_info_version 999999
 # Set the colour scheme
 colorscheme gruvbox-dark
 
@@ -23,7 +24,20 @@ add-highlighter global/ wrap -word -indent -marker "↳"
 map -docstring "yank the selection into the clipboard" global user y "<a-|> wl-copy<ret>"
 map -docstring "paste the clipboard" global user p "<a-!> wl-paste<ret>"
 map -docstring "close" global user x ":write-all-quit<ret>"
-map -docstring "open file explorer" global user f ":connect terminal broot -g --conf=/home/odmin/.config/broot/ide.hjson<ret>"
+map -docstring "open file explorer" global user f ":file-tree<ret>"
+
+define-command -docstring "launch file explorer" file-tree %{
+    set-option local termcmd "footclient --title='KakFileTree-%val{session}' sh -c"
+    evaluate-commands %sh{
+        FileTreeId=$(niri msg --json windows | jq ".[] | select(.title == \"KakFileTree-$kak_session\") | .id")
+        if [ -z "$FileTreeId" ]; then
+        	echo "echo $kak_session"
+            echo "connect terminal broot -g --conf=/home/odmin/.config/broot/ide.hjson"
+        else
+            niri msg action focus-window --id "$FileTreeId"
+        fi
+    }
+}
 
 # ===========================================================================
 # <LSP
@@ -69,11 +83,11 @@ plug "andreyorst/plug.kak" noload
 #
 declare-user-mode surround
 map global surround s ':surround<ret>' -docstring 'surround'
-map global surround c ':change-surround<ret>' -docstring 'change'
 map global surround d ':delete-surround<ret>' -docstring 'delete'
 map global surround t ':select-surrounding-tag<ret>' -docstring 'select tag'
-map global normal R ':enter-user-mode surround<ret>'  -docstring 'Enter surround mode'
-    #
+map global user s ':enter-user-mode surround<ret>'  -docstring 'Enter surround mode'
+map global user S ':change-surround<ret>' -docstring 'replace surround'
+#
 # Surround
 # ===========================================================================
 
