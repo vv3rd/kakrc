@@ -21,10 +21,21 @@ add-highlighter global/ number-lines -hlcursor -relative
 add-highlighter global/ wrap -word -indent -marker "↳"
 
 # Clipboard management mappings
-map -docstring "yank the selection into the clipboard" global user y "<a-|> wl-copy<ret>"
-map -docstring "paste the clipboard" global user p "<a-!> wl-paste<ret>"
-map -docstring "close" global user x ":write-all-quit<ret>"
-map -docstring "open file explorer" global user f ":file-tree<ret>"
+map -docstring "yank the selection into the clipboard" \
+	global user y "<a-|> wl-copy<ret>"
+map -docstring "paste the clipboard" \
+	global user p "<a-!> wl-paste<ret>"
+
+
+# Window mode for quick exiting
+declare-user-mode win
+map -docstring "window mode" global user w ":enter-user-mode win<ret>"
+map -docstring "quit"        global win q ":quit<ret>"
+map -docstring "force quit"  global win Q ":quit!<ret>"
+
+
+# Broot as file explorer
+map -docstring "open file explorer" global user e ":file-tree<ret>"
 
 define-command file-tree -params 0 -docstring "launch file explorer" %{
     set-option local termcmd "footclient --title='KakFileTree-%val{session}' sh -c"
@@ -37,6 +48,27 @@ define-command file-tree -params 0 -docstring "launch file explorer" %{
             niri msg action focus-window --id "$FileTreeId"
         fi
     }
+}
+
+
+# Extra file picking utilities
+map -docstring "pick file" global user f ":pick-file<ret>"
+map -docstring "pick git file" global user g ":pick-git-file<ret>"
+
+define-command pick-file %{
+	prompt -menu -shell-script-candidates %{
+    	fd -t f
+	} 'File: ' %{
+    	edit -- %val{text}
+    }
+}
+
+define-command pick-git-file %{
+	prompt -menu -shell-script-candidates %{
+    	git diff HEAD --relative --diff-filter=MR --name-only
+	} 'File: ' %{
+    	edit -- %val{text}
+	}
 }
 
 # ===========================================================================
@@ -115,7 +147,7 @@ evaluate-commands %sh{
 # Git integration
 #
 plug 'chambln/kakoune-kit' config %{
-    map global user g ': git status -bs<ret>' -docstring 'git status'
+    map global user G ': git status -bs<ret>' -docstring 'git status'
     hook global WinSetOption filetype=git-status %{
         map window normal c ': git commit --verbose '
         map window normal l ': git log --oneline --graph -- <c-x>f'
