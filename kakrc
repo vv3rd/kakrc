@@ -1,4 +1,4 @@
-set-option global startup_info_version 999999
+
 # Set the colour scheme
 colorscheme gruvbox-dark
 
@@ -26,7 +26,7 @@ map -docstring "paste the clipboard" global user p "<a-!> wl-paste<ret>"
 map -docstring "close" global user x ":write-all-quit<ret>"
 map -docstring "open file explorer" global user f ":file-tree<ret>"
 
-define-command -docstring "launch file explorer" file-tree %{
+define-command file-tree -params 0 -docstring "launch file explorer" %{
     set-option local termcmd "footclient --title='KakFileTree-%val{session}' sh -c"
     evaluate-commands %sh{
         FileTreeId=$(niri msg --json windows | jq ".[] | select(.title == \"KakFileTree-$kak_session\") | .id")
