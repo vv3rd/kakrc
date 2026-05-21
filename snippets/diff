@@ -1,0 +1,7 @@
+type Diff<T, U> = {
+    [K in keyof T & keyof U]: T[K] extends U[K] ? never : K;
+}[keyof T & keyof U];
+
+type Input = StandardSchemaV1.InferInput<typeof $1>
+type Output = StandardSchemaV1.InferOutput<typeof $2>
+

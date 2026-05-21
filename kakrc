@@ -1,6 +1,17 @@
 
+try %{
+    rename-session %sh{
+        dir="$(git rev-parse --show-toplevel || pwd)"
+        echo $(basename $dir)
+    }
+} catch %{
+}
+
+enable-auto-pairs
+
 # Set the colour scheme
-colorscheme gruvbox-dark
+# colorscheme palenight
+source '~/.config/kak/theme.kak'
 
 # Width of a tab
 set-option global tabstop 4
@@ -38,9 +49,9 @@ map -docstring "force quit"  global win Q ":quit!<ret>"
 map -docstring "open file explorer" global user e ":file-tree<ret>"
 
 define-command file-tree -params 0 -docstring "launch file explorer" %{
-    set-option local termcmd "footclient --title='KakFileTree-%val{session}' sh -c"
+    set-option local termcmd "footclient --title='idetree:%val{session}' sh -c"
     evaluate-commands %sh{
-        FileTreeId=$(niri msg --json windows | jq ".[] | select(.title == \"KakFileTree-$kak_session\") | .id")
+        FileTreeId=$(niri msg --json windows | jq ".[] | select(.title == \"idetree:$kak_session\") | .id")
         if [ -z "$FileTreeId" ]; then
         	echo "echo $kak_session"
             echo "connect terminal broot -g --conf=/home/odmin/.config/broot/ide.hjson"
@@ -50,6 +61,9 @@ define-command file-tree -params 0 -docstring "launch file explorer" %{
     }
 }
 
+# File search command
+set-option global grepcmd 'rg -Ln'
+map -docstring "grep cwd" global user / ":grep "
 
 # Extra file picking utilities
 map -docstring "pick file" global user f ":pick-file<ret>"
@@ -71,6 +85,20 @@ define-command pick-git-file %{
 	}
 }
 
+map global user i ":insert-snippet " -docstring "insert snippet"
+declare-option str snippets_dir "~/.config/kak/snippets"
+define-command -docstring "poor man's snippets" \
+	insert-snippet -params 1 \
+	-menu \
+	-shell-script-candidates %{
+        fd --type file . ~/.config/kak/snippets/ | awk -F '/' '{print $NF}'
+    } %{
+        reg / "\$[0-9]+"
+        execute-keys "|cat %opt{snippets_dir}/%arg{1}<ret>"
+    }
+
+map global normal <c-I> '|prettierd --stdin-filepath $kak_buffile<ret>' -docstring 'pipe to prettier'
+
 # ===========================================================================
 # <LSP
 #
@@ -91,6 +119,11 @@ map global goto i <esc>:lsp-implementation<ret> -docstring 'lsp implementation'
 map global goto d <esc>:lsp-definition<ret> -docstring 'lsp definition'
 map global goto r <esc>:lsp-references<ret> -docstring 'lsp references'
 map global goto y <esc>:lsp-type-definition<ret> -docstring 'lsp type definition'
+
+map global user k <esc>:lsp-hover<ret> -docstring 'lsp hover'
+map global user K <esc>:lsp-hover-buffer<ret> -docstring 'lsp hover buffer'
+map global user a <esc>:lsp-code-actions<ret> -docstring 'lsp code actions'
+map global user r '<esc>:lsp-rename ' -docstring 'lsp rename symbol'
 #
 # LSP>
 # ===========================================================================
@@ -117,7 +150,7 @@ declare-user-mode surround
 map global surround s ':surround<ret>' -docstring 'surround'
 map global surround d ':delete-surround<ret>' -docstring 'delete'
 map global surround t ':select-surrounding-tag<ret>' -docstring 'select tag'
-map global user s ':enter-user-mode surround<ret>'  -docstring 'Enter surround mode'
+map global user s ':enter-user-mode surround<ret>'  -docstring 'enter surround mode'
 map global user S ':change-surround<ret>' -docstring 'replace surround'
 #
 # Surround
