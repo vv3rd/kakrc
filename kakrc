@@ -102,7 +102,7 @@ define-command -docstring "poor man's snippets" \
 map global normal <c-I> '|prettierd --stdin-filepath $kak_buffile<ret>' -docstring 'pipe to prettier'
 
 # ===========================================================================
-# <LSP
+# LSP
 #
 eval %sh{kak-lsp}
 lsp-enable
@@ -122,12 +122,13 @@ map global goto d <esc>:lsp-definition<ret> -docstring 'lsp definition'
 map global goto r <esc>:lsp-references<ret> -docstring 'lsp references'
 map global goto y <esc>:lsp-type-definition<ret> -docstring 'lsp type definition'
 
-map global user k <esc>:lsp-hover<ret> -docstring 'lsp hover'
-map global user K <esc>:lsp-hover-buffer<ret> -docstring 'lsp hover buffer'
-map global user a <esc>:lsp-code-actions<ret> -docstring 'lsp code actions'
-map global user r '<esc>:lsp-rename ' -docstring 'lsp rename symbol'
+map global user k '<esc>:lsp-hover<ret>' -docstring 'lsp hover'
+map global user K '<esc>:lsp-hover-buffer<ret>' -docstring 'lsp hover buffer'
+map global user a '<esc>:lsp-code-actions<ret>' -docstring 'lsp code actions'
+map global user l "<esc>:enter-user-mode lsp<ret>" -docstring "enter lsp mode"
+
 #
-# LSP>
+# LSP
 # ===========================================================================
 
 # ===========================================================================
@@ -149,10 +150,11 @@ plug "andreyorst/plug.kak" noload
 # Surround
 #
 declare-user-mode surround
-map global surround s ':surround<ret>' -docstring 'surround'
+map global surround a ':surround<ret>' -docstring 'surround'
 map global surround d ':delete-surround<ret>' -docstring 'delete'
 map global surround t ':select-surrounding-tag<ret>' -docstring 'select tag'
-map global normal r ':enter-user-mode surround<ret>'  -docstring 'enter surround mode'
+map global surround r ':change-surround<ret>' -docstring 'change'
+map global user s ":enter-user-mode surround<ret>"  -docstring 'enter surround mode'
 #
 # Surround
 # ===========================================================================

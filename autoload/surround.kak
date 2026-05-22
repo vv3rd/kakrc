@@ -14,13 +14,13 @@ define-command delete-surround %!
 	_surrounding-object-info 'delete surround'
 	on-key %@ eval %sh^
 		case $kak_key in
-		b|'('|')'|B|'{'|'}'|r|'['|']'|a|'<lt>'|'<gt>'|'"'|Q|"'"|q|'`'|g)
+		b|'('|')'|B|'{'|'}'|r|'['|']'|a|'<lt>'|'<gt>'|'<dquote>'|Q|'<quote>'|q|'`'|g)
 			#use $val{key}. if use $kak_key, it break quote case
 			echo '_select-surrounding-pair %val{key}'
 			echo 'execute-keys d' ;;
 		t) echo delete-surrounding-tag ;;
 		#to close information window, use execute-keys
-		*) echo 'execute-keys :nop<ret>' ;;
+		*) echo 'echo no deleting of char %val{key}' ;;
 		esac
 	^@
 !
@@ -29,12 +29,12 @@ define-command change-surround %!
 	_surrounding-object-info 'change surround'
 	on-key %@ eval %sh^
 		case $kak_key in
-		b|'('|')'|B|'{'|'}'|r|'['|']'|a|'<lt>'|'<gt>'|'"'|Q|"'"|q|'`'|g)
+		b|'('|')'|B|'{'|'}'|r|'['|']'|a|'<lt>'|'<gt>'|'<dquote>'|Q|'<quote>'|q|'`'|g)
 			#use $val{key}. if use $kak_key, it break quote case
 			echo '_change-surrounding-pair %val{key}' ;;
 		t) echo change-surrounding-tag ;;
 		#to close information window, use execute-keys
-		*) echo 'execute-keys :nop<ret>' ;;
+		*) echo 'echo no no changing of char %val{key}' ;;
 		esac
 	^@
 !
@@ -44,7 +44,7 @@ define-command select-surround %!
 	_surrounding-object-info 'select surround'
 	on-key %@ eval %sh^
 		case $kak_key in
-		b|'('|')'|B|'{'|'}'|r|'['|']'|a|'<lt>'|'<gt>'|'"'|Q|"'"|q|'`'|g)
+		b|'('|')'|B|'{'|'}'|r|'['|']'|a|'<lt>'|'<gt>'|'<dquote>'|Q|'<quote>'|q|'`'|g)
 			#use $val{key}. if use $kak_key, it break quote case
 			echo '_select-surrounding-pair %val{key}' ;;
 		t) echo select-surrounding-tag ;;
