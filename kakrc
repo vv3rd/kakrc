@@ -4,8 +4,7 @@ try %{
         dir="$(git rev-parse --show-toplevel || pwd)"
         echo $(basename $dir)
     }
-} catch %{
-}
+} catch %{}
 
 enable-auto-pairs
 
@@ -32,10 +31,13 @@ add-highlighter global/ number-lines -hlcursor -relative
 add-highlighter global/ wrap -word -indent -marker "↳"
 
 # Clipboard management mappings
-map -docstring "yank the selection into the clipboard" \
-	global user y "<a-|> wl-copy<ret>"
-map -docstring "paste the clipboard" \
-	global user p "<a-!> wl-paste<ret>"
+define-command copy-to-system %{
+    nop %sh{
+        printf %s "$kak_selections" | setsid -f wl-copy >/dev/null 2>&1
+    }
+}
+map -docstring "yank into system clipboard" global user y ":copy-to-system<ret>"
+map -docstring "paste the clipboard"        global user p "<a-!> wl-paste<ret>"
 
 
 # Window mode for quick exiting
@@ -62,7 +64,7 @@ define-command file-tree -params 0 -docstring "launch file explorer" %{
 }
 
 # File search command
-set-option global grepcmd 'rg -Ln'
+set-option global grepcmd 'rg --vimgrep'
 map -docstring "grep cwd" global user / ":grep "
 
 # Extra file picking utilities
@@ -71,7 +73,7 @@ map -docstring "pick git file" global user g ":pick-git-file<ret>"
 
 define-command pick-file %{
 	prompt -menu -shell-script-candidates %{
-    	fd -t f
+    	rg --files
 	} 'File: ' %{
     	edit -- %val{text}
     }
@@ -150,8 +152,7 @@ declare-user-mode surround
 map global surround s ':surround<ret>' -docstring 'surround'
 map global surround d ':delete-surround<ret>' -docstring 'delete'
 map global surround t ':select-surrounding-tag<ret>' -docstring 'select tag'
-map global user s ':enter-user-mode surround<ret>'  -docstring 'enter surround mode'
-map global user S ':change-surround<ret>' -docstring 'replace surround'
+map global normal r ':enter-user-mode surround<ret>'  -docstring 'enter surround mode'
 #
 # Surround
 # ===========================================================================

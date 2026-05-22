@@ -1,4 +1,3 @@
-define-command -hidden -params 2 _surround %{ execute-keys "i%arg{1}<esc>a%arg{2}<esc>" }
 define-command surround %{
 	_surrounder-info 'surround'
 	on-key %{ eval %sh{
@@ -54,6 +53,8 @@ define-command select-surround %!
 		esac
 	^@
 !
+
+define-command -hidden -params 2 _surround %{ execute-keys "i%arg{1}<esc>a%arg{2}<esc>" }
 
 define-command -hidden -params 2 _impl-surround %! eval %sh@
 	command=$1
