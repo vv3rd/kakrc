@@ -6,6 +6,8 @@ try %{
     }
 } catch %{}
 
+hook global FocusIn .* %{ write-all }
+
 enable-auto-pairs
 
 # Set the colour scheme
@@ -69,11 +71,19 @@ map -docstring "grep cwd" global user / ":grep "
 
 # Extra file picking utilities
 map -docstring "pick file" global user f ":pick-file<ret>"
+map -docstring "pick file" global user F ":pick-file-local<ret>"
 map -docstring "pick git file" global user g ":pick-git-file<ret>"
 
 define-command pick-file %{
 	prompt -menu -shell-script-candidates %{
     	rg --files
+	} 'File: ' %{
+    	edit -- %val{text}
+    }
+}
+define-command pick-file-local %{
+	prompt -menu -shell-script-candidates %{
+    	rg --files $(dirname $kak_buffile)
 	} 'File: ' %{
     	edit -- %val{text}
     }
@@ -99,12 +109,25 @@ define-command -docstring "poor man's snippets" \
         execute-keys "|cat %opt{snippets_dir}/%arg{1}<ret>"
     }
 
-map global normal <c-I> '|prettierd --stdin-filepath $kak_buffile<ret>' -docstring 'pipe to prettier'
+map global normal <a-I> '<esc>:format<ret>' -docstring 'format buffer'
+
+# ===========================================================================
+# Formatting
+#
+
+hook -group lsp-language-id global BufSetOption filetype=(?:javascript|typescript|json|html|css) %{
+    set-option global formatcmd "prettier --stdin-filepath %val{buffile}"
+}
+
+#
+# Formatting
+# ===========================================================================
+
 
 # ===========================================================================
 # LSP
 #
-eval %sh{kak-lsp}
+
 lsp-enable
 
 map global object a '<a-semicolon>lsp-object<ret>' -docstring 'lsp any symbol'
@@ -114,7 +137,7 @@ map global object t '<a-semicolon>lsp-object Class Interface Module Namespace St
 map global object d '<a-semicolon>lsp-diagnostic-object --include-warnings<ret>' -docstring 'lsp errors and warnings'
 map global object D '<a-semicolon>lsp-diagnostic-object error<ret>' -docstring 'lsp errors'
 
-# remap s and i
+    # remap s and i
 map global goto s i -docstring 'non blank line start'
 map global goto i <esc>:lsp-implementation<ret> -docstring 'lsp implementation'
 
