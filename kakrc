@@ -1,18 +1,19 @@
 
+set-option global startup_info_version 20250603
+
 try %{
     rename-session %sh{
         dir="$(git rev-parse --show-toplevel || pwd)"
         echo $(basename $dir)
     }
-} catch %{}
+}
 
-hook global FocusIn .* %{ write-all }
+hook global FocusOut .* %{ write-all }
 
 enable-auto-pairs
 
-# Set the colour scheme
-# colorscheme palenight
-source '~/.config/kak/theme.kak'
+# TODO: need to configure
+# eval %sh{ kak-tree-sitter -dks --init $kak_session }
 
 # Width of a tab
 set-option global tabstop 4
@@ -30,7 +31,13 @@ add-highlighter global/ number-lines -hlcursor -relative
 # add-highlighter global/ regex \h+$ 0:Error
 
 # Softwrap long lines
-add-highlighter global/ wrap -word -indent -marker "↳"
+declare-option bool softwrap false
+hook global BufSetOption softwrap=true %{
+    add-highlighter global/ wrap -word -indent -marker "↳"
+}
+hook global BufSetOption softwrap=false %{
+    remove-highlighter global/wrap_-word_-indent_-marker_↳
+}
 
 # Clipboard management mappings
 define-command copy-to-system %{
@@ -41,6 +48,11 @@ define-command copy-to-system %{
 map -docstring "yank into system clipboard" global user y ":copy-to-system<ret>"
 map -docstring "paste the clipboard"        global user p "<a-!> wl-paste<ret>"
 
+
+# Commenting
+
+map global normal "<c-/>" ":comment-line<ret>" -docstring "toggle line comments for selection"
+map global normal "<c-?>" ":comment-block<ret>" -docstring "toggle block comments for selection"
 
 # Window mode for quick exiting
 declare-user-mode win
@@ -58,7 +70,7 @@ define-command file-tree -params 0 -docstring "launch file explorer" %{
         FileTreeId=$(niri msg --json windows | jq ".[] | select(.title == \"idetree:$kak_session\") | .id")
         if [ -z "$FileTreeId" ]; then
         	echo "echo $kak_session"
-            echo "connect terminal broot -g --conf=/home/odmin/.config/broot/ide.hjson"
+            echo "connect terminal broot $(dirname $kak_buffile) -g --conf=/home/odmin/.config/broot/ide.hjson"
         else
             niri msg action focus-window --id "$FileTreeId"
         fi
@@ -71,7 +83,7 @@ map -docstring "grep cwd" global user / ":grep "
 
 # Extra file picking utilities
 map -docstring "pick file" global user f ":pick-file<ret>"
-map -docstring "pick file" global user F ":pick-file-local<ret>"
+map -docstring "pick file here" global user F ":pick-file-local<ret>"
 map -docstring "pick git file" global user g ":pick-git-file<ret>"
 
 define-command pick-file %{
@@ -91,7 +103,7 @@ define-command pick-file-local %{
 
 define-command pick-git-file %{
 	prompt -menu -shell-script-candidates %{
-    	git diff HEAD --relative --diff-filter=MR --name-only
+    	git diff --relative --diff-filter=MR --name-only
 	} 'File: ' %{
     	edit -- %val{text}
 	}
@@ -115,8 +127,8 @@ map global normal <a-I> '<esc>:format<ret>' -docstring 'format buffer'
 # Formatting
 #
 
-hook -group lsp-language-id global BufSetOption filetype=(?:javascript|typescript|json|html|css) %{
-    set-option global formatcmd "prettier --stdin-filepath %val{buffile}"
+hook global BufSetOption filetype=(?:javascript|typescript|json|html|css) %{
+    set-option buffer formatcmd "prettier --stdin-filepath %val{buffile}"
 }
 
 #
@@ -139,17 +151,21 @@ map global object D '<a-semicolon>lsp-diagnostic-object error<ret>' -docstring '
 
     # remap s and i
 map global goto s i -docstring 'non blank line start'
-map global goto i <esc>:lsp-implementation<ret> -docstring 'lsp implementation'
+map global goto S I -docstring 'non blank line start'
+map global goto i '<esc>: lsp-implementation<ret>' -docstring 'lsp implementation'
 
-map global goto d <esc>:lsp-definition<ret> -docstring 'lsp definition'
-map global goto r <esc>:lsp-references<ret> -docstring 'lsp references'
-map global goto y <esc>:lsp-type-definition<ret> -docstring 'lsp type definition'
+map global goto d '<esc>: lsp-definition<ret>' -docstring 'lsp definition'
+map global goto r '<esc>: lsp-references<ret>' -docstring 'lsp references'
+map global goto y '<esc>: lsp-type-definition<ret>' -docstring 'lsp type definition'
 
-map global user k '<esc>:lsp-hover<ret>' -docstring 'lsp hover'
-map global user K '<esc>:lsp-hover-buffer<ret>' -docstring 'lsp hover buffer'
-map global user a '<esc>:lsp-code-actions<ret>' -docstring 'lsp code actions'
-map global user l "<esc>:enter-user-mode lsp<ret>" -docstring "enter lsp mode"
+map global user k '<esc>: lsp-hover<ret>' -docstring 'lsp hover'
+map global user K '<esc>: lsp-hover-buffer<ret>' -docstring 'lsp hover buffer'
+map global user a '<esc>: lsp-code-actions<ret>' -docstring 'lsp code actions'
+map global user l "<esc>: enter-user-mode lsp<ret>" -docstring "enter lsp mode"
+map global user r '<esc>: lsp-rename-prompt<ret>'  -docstring 'rename symbol'
+map global user c '<esc>: lsp-goto-document-symbol<ret>' -docstring 'jump to document symbol'
 
+map global user v '<esc>: lsp-selection-range<ret>'  -docstring 'select inner/outer nodes'
 #
 # LSP
 # ===========================================================================
@@ -208,22 +224,22 @@ evaluate-commands %sh{
 plug 'chambln/kakoune-kit' config %{
     map global user G ': git status -bs<ret>' -docstring 'git status'
     hook global WinSetOption filetype=git-status %{
-        map window normal c ': git commit --verbose '
-        map window normal l ': git log --oneline --graph -- <c-x>f'
-        map window normal d ': -- %val{selections}<a-!><home> git diff --no-ext-diff'
-        map window normal D ': -- %val{selections}<a-!><home> git diff --cached --no-ext-diff'
-        map window normal a ': -- %val{selections}<a-!><home> git add '
-        map window normal A ': -- %val{selections}<a-!><home> terminal git add -p '
-        map window normal r ': -- %val{selections}<a-!><home> git reset '
-        map window normal R ': -- %val{selections}<a-!><home> terminal git reset -p '
-        map window normal o ': -- %val{selections}<a-!><home> git checkout '
+        map win normal c ': git commit --verbose '
+        map win normal l ': git log --oneline --graph -- <c-x>f'
+        map win normal d ': -- %val{selections}<a-!><home> git diff --no-ext-diff'
+        map win normal D ': -- %val{selections}<a-!><home> git diff --cached --no-ext-diff'
+        map win normal a ': -- %val{selections}<a-!><home> git add '
+        map win normal A ': -- %val{selections}<a-!><home> terminal git add -p '
+        map win normal r ': -- %val{selections}<a-!><home> git reset '
+        map win normal R ': -- %val{selections}<a-!><home> terminal git reset -p '
+        map win normal o ': -- %val{selections}<a-!><home> git checkout '
     }
     hook global WinSetOption filetype=git-log %{
-        map window normal d     ': %val{selections}<a-!><home> git diff --no-ext-diff'
-        map window normal <ret> ': %val{selections}<a-!><home> git show '
-        map window normal r     ': %val{selections}<a-!><home> git reset '
-        map window normal R     ': %val{selections}<a-!><home> terminal git reset -p '
-        map window normal o     ': %val{selections}<a-!><home> git checkout '
+        map win normal d     ': %val{selections}<a-!><home> git diff --no-ext-diff'
+        map win normal <ret> ': %val{selections}<a-!><home> git show '
+        map win normal r     ': %val{selections}<a-!><home> git reset '
+        map win normal R     ': %val{selections}<a-!><home> terminal git reset -p '
+        map win normal o     ': %val{selections}<a-!><home> git checkout '
     }
 }
 #
@@ -234,8 +250,8 @@ plug 'chambln/kakoune-kit' config %{
 # Buffers
 #
 plug 'delapouite/kakoune-buffers' %{
-  map global normal ^ q
-  map global normal <a-^> Q
+  map global normal = q
+  map global normal <a-=> Q
   map global normal q b
   map global normal Q B
   map global normal <a-q> <a-b>
@@ -245,3 +261,27 @@ plug 'delapouite/kakoune-buffers' %{
 }
 # Buffers
 # ===========================================================================
+#
+
+# ===========================================================================
+# JavaScript
+#
+
+hook global WinSetOption filetype=(javascript|typescript) %{
+    add-highlighter shared/typescript/code/ regex \b(bigint)\b 0:type
+    add-highlighter shared/typescript/code/ regex \b([A-Z][a-z][A-Za-z0-9]+)\b 0:type
+    add-highlighter shared/typescript/code/ regex \b(is|keyof)\b 1:keyword
+}
+
+#
+# JavaScript
+# ===========================================================================
+
+hook global EnterDirectory .* %{
+    try %{
+        echo %arg{1}
+        source %sh{ findup '.ide/rc.kak' }
+    }
+}
+
+

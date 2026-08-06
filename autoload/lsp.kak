@@ -2605,6 +2605,12 @@ hook -group lsp-filetype-javascript global BufSetOption filetype=(?:javascript|t
         [typescript-language-server.settings._]
         # quotePreference = "double"
         # typescript.format.semicolons = "insert"
+
+        [tailwindcss-language-server]
+        root_globs = ["tailwind.*"]
+        args = ["--stdio"]
+        [tailwindcss-language-server.settings.tailwindCSS]
+        editor = {}
     }
     # set-option buffer lsp_servers %{
     #     [deno]
@@ -2632,13 +2638,6 @@ hook -group lsp-filetype-javascript global BufSetOption filetype=(?:javascript|t
     #     problems = { shortenToSingleLine = false }
     #     codeAction.disableRuleComment = { enable = true, location = "separateLine" }
     #     codeAction.showDocumentation = { enable = false }
-    # }
-    # set-option buffer lsp_servers %{
-    #     [tailwindcss-language-server]
-    #     root_globs = ["tailwind.*"]
-    #     args = ["--stdio"]
-    #     [tailwindcss-language-server.settings.tailwindCSS]
-    #     editor = {}
     # }
 }
 
