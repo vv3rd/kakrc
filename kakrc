@@ -38,6 +38,8 @@ hook global BufSetOption softwrap=true %{
 hook global BufSetOption softwrap=false %{
     remove-highlighter global/wrap_-word_-indent_-marker_↳
 }
+define-command softwrap-enable %{ set-option buffer softwrap true }
+define-command softwrap-disable %{ set-option buffer softwrap false }
 
 # Clipboard management mappings
 define-command copy-to-system %{
@@ -79,7 +81,13 @@ define-command file-tree -params 0 -docstring "launch file explorer" %{
 
 # File search command
 set-option global grepcmd 'rg --vimgrep'
-map -docstring "grep cwd" global user / ":grep "
+map -docstring "grep cwd" global user / ":grep-project<ret>"
+
+define-command grep-project %{
+    prompt "global search: " %{
+        execute-keys ":grep '%val{text}'<ret>"
+    }
+}
 
 # Extra file picking utilities
 map -docstring "pick file" global user f ":pick-file<ret>"
@@ -89,14 +97,14 @@ map -docstring "pick git file" global user g ":pick-git-file<ret>"
 define-command pick-file %{
 	prompt -menu -shell-script-candidates %{
     	rg --files
-	} 'File: ' %{
+	} 'file: ' %{
     	edit -- %val{text}
     }
 }
 define-command pick-file-local %{
 	prompt -menu -shell-script-candidates %{
     	rg --files $(dirname $kak_buffile)
-	} 'File: ' %{
+	} 'file: ' %{
     	edit -- %val{text}
     }
 }
@@ -104,7 +112,7 @@ define-command pick-file-local %{
 define-command pick-git-file %{
 	prompt -menu -shell-script-candidates %{
     	git diff --relative --diff-filter=MR --name-only
-	} 'File: ' %{
+	} 'file: ' %{
     	edit -- %val{text}
 	}
 }
@@ -165,7 +173,8 @@ map global user l "<esc>: enter-user-mode lsp<ret>" -docstring "enter lsp mode"
 map global user r '<esc>: lsp-rename-prompt<ret>'  -docstring 'rename symbol'
 map global user c '<esc>: lsp-goto-document-symbol<ret>' -docstring 'jump to document symbol'
 
-map global user v '<esc>: lsp-selection-range<ret>'  -docstring 'select inner/outer nodes'
+map global normal <c-m> ':lsp-selection-range<ret>'  -docstring 'select inner/outer nodes'
+
 #
 # LSP
 # ===========================================================================
@@ -189,11 +198,13 @@ plug "andreyorst/plug.kak" noload
 # Surround
 #
 declare-user-mode surround
+map global user s ":enter-user-mode surround<ret>"  -docstring 'enter surround mode'
 map global surround a ':surround<ret>' -docstring 'surround'
 map global surround d ':delete-surround<ret>' -docstring 'delete'
 map global surround t ':select-surrounding-tag<ret>' -docstring 'select tag'
 map global surround r ':change-surround<ret>' -docstring 'change'
-map global user s ":enter-user-mode surround<ret>"  -docstring 'enter surround mode'
+map global surround i ':lsp-selection-range-select<ret>' -docstring 'change'
+
 #
 # Surround
 # ===========================================================================

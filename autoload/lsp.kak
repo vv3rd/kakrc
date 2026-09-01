@@ -2606,11 +2606,11 @@ hook -group lsp-filetype-javascript global BufSetOption filetype=(?:javascript|t
         # quotePreference = "double"
         # typescript.format.semicolons = "insert"
 
-        [tailwindcss-language-server]
-        root_globs = ["tailwind.*"]
-        args = ["--stdio"]
-        [tailwindcss-language-server.settings.tailwindCSS]
-        editor = {}
+        # [tailwindcss-language-server]
+        # root_globs = ["tailwind.*"]
+        # args = ["--stdio"]
+        # [tailwindcss-language-server.settings.tailwindCSS]
+        # editor = {}
     }
     # set-option buffer lsp_servers %{
     #     [deno]
