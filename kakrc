@@ -85,7 +85,7 @@ map -docstring "grep cwd" global user / ":grep-project<ret>"
 
 define-command grep-project %{
     prompt "global search: " %{
-        execute-keys ":grep '%val{text}'<ret>"
+        evaluate-commands "grep '%val{text}'"
     }
 }
 
@@ -136,7 +136,7 @@ map global normal <a-I> '<esc>:format<ret>' -docstring 'format buffer'
 #
 
 hook global BufSetOption filetype=(?:javascript|typescript|json|html|css) %{
-    set-option buffer formatcmd "prettier --stdin-filepath %val{buffile}"
+    set-option buffer formatcmd "prettier --stdin-filepath '%val{buffile}'"
 }
 
 #
