@@ -96,7 +96,7 @@ map -docstring "pick git file" global user g ":pick-git-file<ret>"
 
 define-command pick-file %{
 	prompt -menu -shell-script-candidates %{
-    	rg --files
+    	rg --files --hidden
 	} 'file: ' %{
     	edit -- %val{text}
     }

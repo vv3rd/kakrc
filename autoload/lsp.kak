@@ -2600,6 +2600,7 @@ hook -group lsp-filetype-javascript global BufSetOption filetype=(?:javascript|t
     set-option buffer lsp_servers %{
         [typescript-language-server]
         root_globs = ["tsconfig.json", "jsconfig.json", ".git", ".hg"]
+        command = "vtsls"
         args = ["--stdio"]
         settings_section = "_"
         [typescript-language-server.settings._]
@@ -2612,16 +2613,6 @@ hook -group lsp-filetype-javascript global BufSetOption filetype=(?:javascript|t
         # [tailwindcss-language-server.settings.tailwindCSS]
         # editor = {}
     }
-    # set-option buffer lsp_servers %{
-    #     [deno]
-    #     root_globs = ["package.json", "tsconfig.json", ".git", ".hg"]
-    #     args = ["lsp"]
-    #     settings_section = "deno"
-    #     [deno.settings.deno]
-    #     enable = true
-    #     lint = true
-    # }
-    # set-option buffer lsp_servers %opt{lsp_server_biome}
     # set-option buffer lsp_servers %{
     #     [eslint-language-server]
     #     root_globs = [".eslintrc", ".eslintrc.json"]
