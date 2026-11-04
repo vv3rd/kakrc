@@ -1,5 +1,7 @@
 
-set-option global startup_info_version 20250603
+colorscheme my
+
+set-option global startup_info_version 20260412
 
 try %{
     rename-session %sh{
@@ -96,7 +98,7 @@ map -docstring "pick git file" global user g ":pick-git-file<ret>"
 
 define-command pick-file %{
 	prompt -menu -shell-script-candidates %{
-    	rg --files --hidden
+    	rg --files
 	} 'file: ' %{
     	edit -- %val{text}
     }
