@@ -134,19 +134,6 @@ define-command -docstring "poor man's snippets" \
 map global normal <a-I> '<esc>:format<ret>' -docstring 'format buffer'
 
 # ===========================================================================
-# Formatting
-#
-
-hook global BufSetOption filetype=(?:javascript|typescript|json|html|css) %{
-    set-option buffer formatcmd "prettier --stdin-filepath '%val{buffile}'"
-}
-
-#
-# Formatting
-# ===========================================================================
-
-
-# ===========================================================================
 # LSP
 #
 
@@ -281,9 +268,22 @@ plug 'delapouite/kakoune-buffers' %{
 #
 
 hook global WinSetOption filetype=(javascript|typescript) %{
-    add-highlighter shared/typescript/code/ regex \b(bigint)\b 0:type
-    add-highlighter shared/typescript/code/ regex \b([A-Z][a-z][A-Za-z0-9]+)\b 0:type
+    # add-highlighter shared/typescript/code/ regex \b(bigint)\b 0:type
+    # add-highlighter shared/typescript/code/ regex \b([A-Z][a-z][A-Za-z0-9]+)\b 0:type
     add-highlighter shared/typescript/code/ regex \b(is|keyof)\b 1:keyword
+}
+
+hook global BufSetOption filetype=(?:javascript|typescript|json|html|css) %{
+    set-option buffer formatcmd "prettier --stdin-filepath '%val{buffile}'"
+}
+
+hook global WinSetOption filetype=(javascript|typescript) %{
+  hook window -group semantic-tokens BufReload .* lsp-semantic-tokens
+  hook window -group semantic-tokens NormalIdle .* lsp-semantic-tokens
+  hook window -group semantic-tokens InsertIdle .* lsp-semantic-tokens
+  hook -once -always window WinSetOption filetype=.* %{
+    remove-hooks window semantic-tokens
+  }
 }
 
 #

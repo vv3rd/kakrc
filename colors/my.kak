@@ -41,9 +41,9 @@ evaluate-commands %sh{
         # Code highlighting
         face global value         ${purple}
         face global type          ${yellow}
-        face global variable      ${blue}
+        face global variable      ${fg}
         face global module        ${green}
-        face global function      ${fg}
+        face global function      ${blue}
         face global string        ${green}
         face global keyword       ${aqua}
         face global operator      ${fg0}
@@ -79,6 +79,8 @@ evaluate-commands %sh{
         face global Information        ${fg},${bg1}
         face global Error              ${bg},${red}
         face global DiagnosticError    ,,${red}+c
+        # face global DiagnosticHint dunno
+        # face global DiagnosticInfo dunno
         face global DiagnosticWarning  ,,${yellow}+c
         face global StatusLine         ${fg},${bg1}
         face global StatusLineMode     ${yellow}+b

@@ -84,8 +84,6 @@ declare-option -docstring %{
         {face="operator", token="operator"},
         {face="string", token="string"},
         {face="type", token="type"},
-        {face="default+d", token="variable", modifiers=["readonly"]},
-        {face="default+d", token="variable", modifiers=["constant"]},
         {face="variable", token="variable"},
     ]
 }
