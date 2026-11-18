@@ -161,7 +161,7 @@ map global user K '<esc>: lsp-hover-buffer<ret>' -docstring 'lsp hover buffer'
 map global user a '<esc>: lsp-code-actions<ret>' -docstring 'lsp code actions'
 map global user l "<esc>: enter-user-mode lsp<ret>" -docstring "enter lsp mode"
 map global user r '<esc>: lsp-rename-prompt<ret>'  -docstring 'rename symbol'
-map global user c '<esc>: lsp-goto-document-symbol<ret>' -docstring 'jump to document symbol'
+map global user s '<esc>: lsp-goto-document-symbol<ret>' -docstring 'jump to document symbol'
 
 map global normal <c-m> ':lsp-selection-range<ret>'  -docstring 'select inner/outer nodes'
 
@@ -188,7 +188,10 @@ plug "andreyorst/plug.kak" noload
 # Surround
 #
 declare-user-mode surround
-map global user s ":enter-user-mode surround<ret>"  -docstring 'enter surround mode'
+map global normal m ":enter-user-mode surround<ret>"  -docstring 'enter surround mode'
+map global normal M ''
+map global normal <a-m> ''
+map global normal <a-M> ''
 map global surround a ':surround<ret>' -docstring 'surround'
 map global surround d ':delete-surround<ret>' -docstring 'delete'
 map global surround t ':select-surrounding-tag<ret>' -docstring 'select tag'
@@ -268,25 +271,25 @@ plug 'delapouite/kakoune-buffers' %{
 # JavaScript
 #
 
+define-command -hidden extend-javascript-filetype -params 1 %~
+    add-highlighter "shared/%arg{1}/code/" regex \b(bigint)\b 0:type
+    add-highlighter "shared/%arg{1}/code/" regex \b([A-Z][a-z][A-Za-z0-9]+)\b 0:type
+    add-highlighter "shared/%arg{1}/code/" regex \b(is|keyof)\b 1:keyword
+    add-highlighter "shared/%arg{1}/jsx/tag/base/" regex </?([\w-$]+) 1:function
+
+    hook window -group semantic-tokens BufReload .* lsp-semantic-tokens
+    hook window -group semantic-tokens NormalIdle .* lsp-semantic-tokens
+    hook window -group semantic-tokens InsertIdle .* lsp-semantic-tokens
+    hook -once -always window WinSetOption filetype=.* %{ remove-hooks window semantic-tokens }
+~
+
 hook global WinSetOption filetype=(javascript|typescript) %{
-    add-highlighter shared/typescript/code/ regex \b(bigint)\b 0:type
-    add-highlighter shared/typescript/code/ regex \b([A-Z][a-z][A-Za-z0-9]+)\b 0:type
-    add-highlighter shared/typescript/code/ regex \b(is|keyof)\b 1:keyword
-    add-highlighter -override "shared/%val{hook_param_capture_1}/jsx/tag/base/" regex </?([\w-$]+) 1:function
+    extend-javascript-filetype %val{hook_param_capture_1}
 }
 
 hook global BufSetOption filetype=(?:javascript|typescript|json|html|css) %{
     set-option buffer formatcmd "prettier --stdin-filepath '%val{buffile}'"
 }
-
-# hook global WinSetOption filetype=(javascript|typescript) %{
-#   hook window -group semantic-tokens BufReload .* lsp-semantic-tokens
-#   hook window -group semantic-tokens NormalIdle .* lsp-semantic-tokens
-#   hook window -group semantic-tokens InsertIdle .* lsp-semantic-tokens
-#   hook -once -always window WinSetOption filetype=.* %{
-#     remove-hooks window semantic-tokens
-#   }
-# }
 
 #
 # JavaScript
