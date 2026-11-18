@@ -1,30 +1,30 @@
-# base16-everforest-dark-hard 
+# base16-kanagawa 
 #
 # Commentary:
 # Tinted Theming: (https://github.com/tinted-theming)
 #
 # Authors:
-# Scheme: Sainnhe Park (https://github.com/sainnhe)
+# Scheme: Tommaso Laurenzi (https://github.com/rebelot)
 # Template: Jamy Golden (https://github.com/JamyGolden)
 
 # palette
 
-declare-option str base00 'rgb:272e33'
-declare-option str base01 'rgb:2e383c'
-declare-option str base02 'rgb:414b50'
-declare-option str base03 'rgb:859289'
-declare-option str base04 'rgb:9da9a0'
-declare-option str base05 'rgb:d3c6aa'
-declare-option str base06 'rgb:edeada'
-declare-option str base07 'rgb:fffbef'
-declare-option str base08 'rgb:e67e80'
-declare-option str base09 'rgb:e69875'
-declare-option str base0A 'rgb:dbbc7f'
-declare-option str base0B 'rgb:a7c080'
-declare-option str base0C 'rgb:83c092'
-declare-option str base0D 'rgb:7fbbb3'
-declare-option str base0E 'rgb:d699b6'
-declare-option str base0F 'rgb:9da9a0'
+declare-option str base00 'rgb:1f1f28'
+declare-option str base01 'rgb:16161d'
+declare-option str base02 'rgb:223249'
+declare-option str base03 'rgb:54546d'
+declare-option str base04 'rgb:727169'
+declare-option str base05 'rgb:dcd7ba'
+declare-option str base06 'rgb:c8c093'
+declare-option str base07 'rgb:717c7c'
+declare-option str base08 'rgb:c34043'
+declare-option str base09 'rgb:ffa066'
+declare-option str base0A 'rgb:c0a36e'
+declare-option str base0B 'rgb:76946a'
+declare-option str base0C 'rgb:6a9589'
+declare-option str base0D 'rgb:7e9cd8'
+declare-option str base0E 'rgb:957fb8'
+declare-option str base0F 'rgb:d27e99'
 
 # code
 

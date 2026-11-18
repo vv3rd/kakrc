@@ -39,13 +39,13 @@ evaluate-commands %sh{
 
     echo "
         # Code highlighting
-        face global value         ${purple}
-        face global type          ${yellow}
+        face global value         ${yellow}
+        face global type          ${aqua}
         face global variable      ${fg}
         face global module        ${green}
         face global function      ${blue}
         face global string        ${green}
-        face global keyword       ${aqua}
+        face global keyword       ${purple}
         face global operator      ${fg0}
         face global attribute     ${orange}
         face global comment       ${gray}+i
