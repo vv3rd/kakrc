@@ -273,10 +273,13 @@ plug 'delapouite/kakoune-buffers' %{
 
 define-command -hidden extend-javascript-filetype -params 1 %~
     add-highlighter "shared/%arg{1}/code/" regex \b(bigint)\b 0:type
-    add-highlighter "shared/%arg{1}/code/" regex \b([A-Z][a-z][A-Za-z0-9]+)\b 0:type
+    add-highlighter "shared/%arg{1}/code/module" regex \b([A-Z][a-z]+(?:[A-Z][a-z]+)*)\b 1:type
     add-highlighter "shared/%arg{1}/code/" regex \b(is|keyof)\b 1:keyword
     add-highlighter "shared/%arg{1}/jsx/tag/base/" regex </?([\w-$]+) 1:function
+    add-highlighter "shared/%arg{1}/code/" regex \s([!=]==?|[<>]=?|[+*/%-]=?|&&?=?|\|\|?=?|\?\?=?|\*\*=?|\+\+|--|[?:])\s 1:operator
 
+    # add-highlighter "shared/%arg{1}/code/" regex \b(\w+)\b\( 1:function
+    # # or
     hook window -group semantic-tokens BufReload .* lsp-semantic-tokens
     hook window -group semantic-tokens NormalIdle .* lsp-semantic-tokens
     hook window -group semantic-tokens InsertIdle .* lsp-semantic-tokens
