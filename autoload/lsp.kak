@@ -2597,7 +2597,7 @@ hook -group lsp-filetype-vue global BufSetOption filetype=(?:vue) %{
 hook -group lsp-filetype-javascript global BufSetOption filetype=(?:javascript|typescript) %{
     set-option buffer lsp_servers %{
         [typescript-language-server]
-        root_globs = ["tsconfig.json", "jsconfig.json", ".git", ".hg"]
+        root_globs = ["tsconfig.json"]
         command = "typescript-language-server"
         args = ["--stdio"]
         settings_section = "_"

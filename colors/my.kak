@@ -48,7 +48,7 @@ evaluate-commands %sh{
         face global keyword       ${purple}
         face global operator      ${fg0}
         face global attribute     ${orange}
-        face global comment       ${gray}+i
+        face global comment       ${bg3}+i
         face global documentation comment
         face global meta          ${aqua}
         face global builtin       ${fg}+b
