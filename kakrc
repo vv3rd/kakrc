@@ -273,7 +273,7 @@ plug 'delapouite/kakoune-buffers' %{
 
 define-command -hidden extend-javascript-filetype -params 1 %~
     add-highlighter "shared/%arg{1}/code/" regex \b(bigint)\b 0:type
-    add-highlighter "shared/%arg{1}/code/module" regex \b([A-Z][a-z]+(?:[A-Z][a-z]+)*)\b 1:type
+    add-highlighter "shared/%arg{1}/code/module" regex \b([A-Z][a-z]+(?:[A-Z][a-z0-9]+)*)\b 1:type
     add-highlighter "shared/%arg{1}/code/" regex \b(is|keyof)\b 1:keyword
     add-highlighter "shared/%arg{1}/jsx/tag/base/" regex </?([\w-$]+) 1:function
     add-highlighter "shared/%arg{1}/code/" regex \s([!=]==?|[<>]=?|[+*/%-]=?|&&?=?|\|\|?=?|\?\?=?|\*\*=?|\+\+|--|[?:])\s 1:operator
@@ -309,12 +309,9 @@ hook global EnterDirectory .* %{
 # Git Review
 #
 
-declare-option str review_rev
-
 define-command review-file %{
     execute-keys 'gh<a-i><a-w>"fyxd'
-    edit -scratch "%reg{f}.patch"
-    execute-keys '"fP|xargs git diff $kak_opt_review_rev --relative <ret>'
+    execute-keys ':git diff %reg{r} --relative %reg{f} <ret>'
     set-option buffer filetype diff
 }
 
@@ -324,7 +321,7 @@ define-command review-diff -params 1 %{
     execute-keys %{<esc>| awk -F\| 'NR>1{ print last } { sub(/ [+-]+/, "", $2); sub(/^\s+/, "", $1); last=$1 $2 }' <ret>}
     execute-keys "<esc>| sort -k2n <ret>"
     set-option buffer filetype review
-    set-option buffer review_rev %arg{1}
+    set-register r %arg{1}
 }
 
 hook global BufSetOption filetype=review %{
