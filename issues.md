@@ -4,11 +4,6 @@
 - undo on lsp action lends me on internal edits of the lsp action instead of on state before action was triggered
 - object selection works strange, selecting function selects the outmost function
 
-## Surround:
-- surround with bracket selects between open bracket and inclusive closing bracket, must select inclusively between both brackets
-- surround delete doesn't restore my selection after deleting brackets
-- surround replace insertes opening bracket where closing must be
-
 ## Features
 - jump to git object (diff)
 - spell check

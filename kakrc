@@ -10,7 +10,6 @@ colorscheme my
 
 set-option global startup_info_version 20260412
 
-
 hook global FocusOut .* %{ write-all }
 
 enable-auto-pairs
@@ -36,7 +35,7 @@ add-highlighter global/ number-lines -hlcursor -relative
 # Softwrap long lines
 declare-option bool softwrap false
 hook global BufSetOption softwrap=true %{
-    add-highlighter global/ wrap -word -indent -marker "↳"
+    add-highlighter global/ wrap -word -indent -marker "↳ "
 }
 hook global BufSetOption softwrap=false %{
     remove-highlighter global/wrap_-word_-indent_-marker_↳
@@ -163,8 +162,6 @@ map global user l "<esc>: enter-user-mode lsp<ret>" -docstring "enter lsp mode"
 map global user r '<esc>: lsp-rename-prompt<ret>'  -docstring 'rename symbol'
 map global user s '<esc>: lsp-goto-document-symbol<ret>' -docstring 'jump to document symbol'
 
-map global normal <c-m> ':lsp-selection-range<ret>'  -docstring 'select inner/outer nodes'
-
 #
 # LSP
 # ===========================================================================
@@ -192,11 +189,11 @@ map global normal m ":enter-user-mode surround<ret>"  -docstring 'enter surround
 map global normal M ''
 map global normal <a-m> ''
 map global normal <a-M> ''
-map global surround a ':surround<ret>' -docstring 'surround'
+map global surround s ':surround<ret>' -docstring 'surround'
 map global surround d ':delete-surround<ret>' -docstring 'delete'
 map global surround t ':select-surrounding-tag<ret>' -docstring 'select tag'
 map global surround r ':change-surround<ret>' -docstring 'change'
-map global surround i ':lsp-selection-range-select<ret>' -docstring 'change'
+map global surround i ':lsp-selection-range<ret>' -docstring 'lsp select range'
 
 #
 # Surround
@@ -205,10 +202,6 @@ map global surround i ':lsp-selection-range-select<ret>' -docstring 'change'
 # ===========================================================================
 # Other plugins
 #
-plug "evanrelf/byline.kak" config %{
-  require-module "byline"
-}
-
 # override termcmd option to launch correct terminal,
 # must be in hook to run after autoload
 hook global WinCreate .* %{
@@ -220,34 +213,6 @@ evaluate-commands %sh{
 
 #
 # Other plugins
-# ===========================================================================
-
-# ===========================================================================
-# Git integration
-#
-plug 'chambln/kakoune-kit' config %{
-    map global user G ': git status -bs<ret>' -docstring 'git status'
-    hook global WinSetOption filetype=git-status %{
-        map win normal c ': git commit --verbose '
-        map win normal l ': git log --oneline --graph -- <c-x>f'
-        map win normal d ': -- %val{selections}<a-!><home> git diff --no-ext-diff'
-        map win normal D ': -- %val{selections}<a-!><home> git diff --cached --no-ext-diff'
-        map win normal a ': -- %val{selections}<a-!><home> git add '
-        map win normal A ': -- %val{selections}<a-!><home> terminal git add -p '
-        map win normal r ': -- %val{selections}<a-!><home> git reset '
-        map win normal R ': -- %val{selections}<a-!><home> terminal git reset -p '
-        map win normal o ': -- %val{selections}<a-!><home> git checkout '
-    }
-    hook global WinSetOption filetype=git-log %{
-        map win normal d     ': %val{selections}<a-!><home> git diff --no-ext-diff'
-        map win normal <ret> ': %val{selections}<a-!><home> git show '
-        map win normal r     ': %val{selections}<a-!><home> git reset '
-        map win normal R     ': %val{selections}<a-!><home> terminal git reset -p '
-        map win normal o     ': %val{selections}<a-!><home> git checkout '
-    }
-}
-#
-# Git integration
 # ===========================================================================
 
 # ===========================================================================
@@ -303,6 +268,10 @@ hook global EnterDirectory .* %{
         echo %arg{1}
         source %sh{ findup '.ide/rc.kak' }
     }
+}
+
+hook global BufSetOption filetype=nix %{
+    set-option buffer formatcmd "nixfmt -"
 }
 
 # ===========================================================================

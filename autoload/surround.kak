@@ -16,14 +16,21 @@ define-command delete-surround %!
 		case $kak_key in
 		b|'('|')'|B|'{'|'}'|r|'['|']'|a|'<lt>'|'<gt>'|'<dquote>'|Q|'<quote>'|q|'`'|g)
 			#use $val{key}. if use $kak_key, it break quote case
-			echo '_select-surrounding-pair %val{key}'
-			echo 'execute-keys d' ;;
+			echo 'delete-surrounding-pair %val{key}' ;;
 		t) echo delete-surrounding-tag ;;
 		#to close information window, use execute-keys
 		*) echo 'echo no deleting of char %val{key}' ;;
 		esac
 	^@
 !
+
+define-command delete-surrounding-pair -params 1 %{ eval %sh{
+	selections="$kak_selections_desc"
+	echo '_select-surrounding-pair %arg{1}'
+	echo 'execute-keys d'
+	echo "select $selections"
+
+}}
 
 define-command change-surround %!
 	_surrounding-object-info 'change surround'
@@ -54,7 +61,7 @@ define-command select-surround %!
 	^@
 !
 
-define-command -hidden -params 2 _surround %{ execute-keys "i%arg{1}<esc>a%arg{2}<esc>" }
+define-command -hidden -params 2 _surround %{ execute-keys "i%arg{1}<esc>Ha%arg{2}<esc>" }
 
 define-command -hidden -params 2 _impl-surround %! eval %sh@
 	command=$1
@@ -125,12 +132,14 @@ define-command -hidden _change-surrounding-pair -params 1 %{ eval %sh{
 	echo "on-key %{
 		select $selections
 		evaluate-commands -itersel %{
-			_select-surrounding-pair %arg{1}
+            _select-arround-pair %arg{1}
 			_impl-surround _change-surround %val{key}
 		}
+		select $selections
 	}"
 }}
-define-command -hidden -params 2 _change-surround %{ execute-keys "r%arg{1}<space>r%arg{2}" }
+define-command -hidden -params 2 _change-surround %{ execute-keys "i<del>%arg{1}<esc>a<backspace>%arg{2}<esc>" }
+define-command -hidden -params 1 _select-arround-pair %{ execute-keys "<a-a>%arg{1}" }
 
 #use evaluate-commands to collapse undo history
 define-command surround-with-tag %{ evaluate-commands %{
