@@ -11,6 +11,7 @@
 - Global search should use search register
 - full config reload
 - visual feedback for yank
+- matching braket blink like in xcode
 - indication of number of cursors above and below view
 
 ## Non-Pluggable, should be built in

@@ -286,33 +286,39 @@ hook global BufSetOption filetype=git-review %{
 define-command git-history -docstring "Show git history graph for the last month" %{
     evaluate-commands %{
         edit -scratch "*git history*"
+        # There's a zero-width space in the pretty format it's U+200B char.
+        # It's there for easy search of commit hashes
         execute-keys %{
-            <esc>! git graph --all --color=always --date-order --after="$(date -d '1 month ago')"<ret>
+            <esc>! git log --graph  --all --color=always --date-order --after="$(date -d '1 month ago')" --pretty=format:'%C(bold blue)​%h​%C(reset)%C(auto)%d%C(reset)%C(dim white) - %ae [%ah]%C(reset) %n%C(white)%s %C(reset)%n'<ret>
             :ansi-render<ret>
         }
         set-option buffer filetype git-history
+        set-option buffer readonly true
         git-history-next-commit
     }
 }
+alias global glg git-history
 
 define-command git-history-prev-commit -docstring "go to next commit hash" %{
-	execute-keys %{
-        <a-/>\*\s+([\da-z]{9})
+    # there's a zero-width space in this pattern
+    execute-keys %{
+        <a-/>​([\da-z]{9})​
         1s<ret>
     }
 }
 define-command git-history-next-commit -docstring "go to next commit hash" %{
-	execute-keys %{
-        /\*\s+([\da-z]{9})
+    # there's a zero-width space in this pattern
+    execute-keys %{
+        /​([\da-z]{9})​
         1s<ret>
     }
 }
 
 hook global BufSetOption filetype=git-history %{
-    map buffer normal k ': git-history-prev-commit<ret>'
-    map buffer normal j ': git-history-next-commit<ret>'
+    map buffer normal k     ': git-history-prev-commit<ret>'
+    map buffer normal j     ': git-history-next-commit<ret>'
     map buffer normal <ret> ': %val{selections}<a-!><home> git show <ret>'
-    map buffer normal d ': %val{selections}<a-!><home> git diff <ret>'
+    map buffer normal d     ': %val{selections}<a-!><home> git diff <ret>'
 }
 
 #
