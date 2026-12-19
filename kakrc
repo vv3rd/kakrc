@@ -74,7 +74,7 @@ define-command file-tree -params 0 -docstring "launch file explorer" %{
     evaluate-commands %sh{
         FileTreeId=$(niri msg --json windows | jq ".[] | select(.title == \"idetree:$kak_session\") | .id")
         if [ -z "$FileTreeId" ]; then
-        	echo "echo $kak_session"
+            echo "echo $kak_session"
             echo "connect terminal broot $(dirname $kak_buffile) -g --conf=/home/odmin/.config/broot/ide.hjson"
         else
             niri msg action focus-window --id "$FileTreeId"
@@ -98,34 +98,34 @@ map -docstring "pick file here" global user F ":pick-file-local<ret>"
 map -docstring "pick git file" global user g ":pick-git-file<ret>"
 
 define-command pick-file %{
-	prompt -menu -shell-script-candidates %{
-    	rg --files
-	} 'file: ' %{
-    	edit -- %val{text}
+    prompt -menu -shell-script-candidates %{
+        rg --files
+    } 'file: ' %{
+        edit -- %val{text}
     }
 }
 define-command pick-file-local %{
-	prompt -menu -shell-script-candidates %{
-    	rg --files $(dirname $kak_buffile)
-	} 'file: ' %{
-    	edit -- %val{text}
+    prompt -menu -shell-script-candidates %{
+        rg --files $(dirname $kak_buffile)
+    } 'file: ' %{
+        edit -- %val{text}
     }
 }
 
 define-command pick-git-file %{
-	prompt -menu -shell-script-candidates %{
-    	git diff --relative --diff-filter=MR --name-only
-	} 'file: ' %{
-    	edit -- %val{text}
-	}
+    prompt -menu -shell-script-candidates %{
+        git diff --relative --diff-filter=MR --name-only
+    } 'file: ' %{
+        edit -- %val{text}
+    }
 }
 
 map global user i ":insert-snippet " -docstring "insert snippet"
 declare-option str snippets_dir "~/.config/kak/snippets"
 define-command -docstring "poor man's snippets" \
-	insert-snippet -params 1 \
-	-menu \
-	-shell-script-candidates %{
+    insert-snippet -params 1 \
+    -menu \
+    -shell-script-candidates %{
         fd --type file . ~/.config/kak/snippets/ | awk -F '/' '{print $NF}'
     } %{
         reg / "\$[0-9]+"
@@ -276,7 +276,7 @@ hook global BufSetOption filetype=nix %{
 }
 
 # ===========================================================================
-# Git Review
+# Git
 #
 
 define-command review-file %{
@@ -286,18 +286,50 @@ define-command review-file %{
 }
 
 define-command review-diff -params 1 %{
-	edit -scratch "review:%arg{1}"
-	execute-keys "<esc>! git diff %arg{1} --diff-filter=dr --relative --stat --stat-width=200 <ret>"
+    edit -scratch "review:%arg{1}"
+    execute-keys "<esc>! git diff %arg{1} --diff-filter=dr --relative --stat --stat-width=200 <ret>"
     execute-keys %{<esc>| awk -F\| 'NR>1{ print last } { sub(/ [+-]+/, "", $2); sub(/^\s+/, "", $1); last=$1 $2 }' <ret>}
     execute-keys "<esc>| sort -k2n <ret>"
-    set-option buffer filetype review
+    set-option buffer filetype git-review
     set-register r %arg{1}
 }
 
-hook global BufSetOption filetype=review %{
+hook global BufSetOption filetype=git-review %{
     map buffer normal <ret> ':review-file <ret>'
 }
 
+define-command git-history -docstring "Show git history graph for the last month" %{
+    evaluate-commands %{
+        edit -scratch "*git history*"
+        execute-keys %{
+            <esc>! git graph --all --color=always --date-order --after="$(date -d '1 month ago')"<ret>
+            :ansi-render<ret>
+        }
+        set-option buffer filetype git-history
+        git-history-next-commit
+    }
+}
+
+define-command git-history-prev-commit -docstring "go to next commit hash" %{
+	execute-keys %{
+        <a-/>\*\s+([\da-z]{9})
+        1s<ret>
+    }
+}
+define-command git-history-next-commit -docstring "go to next commit hash" %{
+	execute-keys %{
+        /\*\s+([\da-z]{9})
+        1s<ret>
+    }
+}
+
+hook global BufSetOption filetype=git-history %{
+    map buffer normal k ': git-history-prev-commit<ret>'
+    map buffer normal j ': git-history-next-commit<ret>'
+    map buffer normal <ret> ': %val{selections}<a-!><home> git show <ret>'
+    map buffer normal d ': %val{selections}<a-!><home> git diff <ret>'
+}
+
 #
-# Git Review
+# Git 
 # ===========================================================================
