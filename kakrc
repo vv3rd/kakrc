@@ -168,21 +168,6 @@ map global user s '<esc>: lsp-goto-document-symbol<ret>' -docstring 'jump to doc
 # ===========================================================================
 
 # ===========================================================================
-# Plug (plugin manager that just installs things from github)
-#
-evaluate-commands %sh{
-    plugins="$kak_config/plugins"
-    mkdir -p "$plugins"
-    [ ! -e "$plugins/plug.kak" ] && \
-        git clone -q https://github.com/andreyorst/plug.kak.git "$plugins/plug.kak"
-    printf "%s\n" "source '$plugins/plug.kak/rc/plug.kak'"
-}
-plug "andreyorst/plug.kak" noload
-#
-# Plug
-# ===========================================================================
-
-# ===========================================================================
 # Surround
 #
 declare-user-mode surround
@@ -219,16 +204,16 @@ evaluate-commands %sh{
 # ===========================================================================
 # Buffers
 #
-plug 'delapouite/kakoune-buffers' %{
-  map global normal = q
-  map global normal <a-=> Q
-  map global normal q b
-  map global normal Q B
-  map global normal <a-q> <a-b>
-  map global normal <a-Q> <a-B>
-  map global normal b ': enter-buffers-mode<ret>' -docstring 'buffers'
-  map global normal B ': enter-user-mode -lock buffers<ret>' -docstring 'buffers (lock)'
-}
+
+map global normal = q
+map global normal <a-=> Q
+map global normal q b
+map global normal Q B
+map global normal <a-q> <a-b>
+map global normal <a-Q> <a-B>
+map global normal b ': enter-buffers-mode<ret>' -docstring 'buffers'
+map global normal B ': enter-user-mode -lock buffers<ret>' -docstring 'buffers (lock)'
+
 # Buffers
 # ===========================================================================
 #
