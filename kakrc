@@ -52,6 +52,7 @@ define-command copy-to-system %{
 map -docstring "yank into system clipboard" global user y ":copy-to-system<ret>"
 map -docstring "paste the clipboard"        global user p "<a-!> wl-paste<ret>"
 
+map global normal '%' 'Z%'
 
 # Commenting
 
@@ -66,7 +67,7 @@ map -docstring "force quit"  global win Q ":quit!<ret>"
 
 
 # Broot as file explorer
-map -docstring "open file explorer" global user e ":file-tree<ret>"
+map -docstring "open file explorer" global win e ":file-tree<ret>"
 
 define-command file-tree -params 0 -docstring "launch file explorer" %{
     set-option local termcmd "footclient --title='idetree:%val{session}' sh -c"
@@ -189,11 +190,11 @@ map global normal m ":enter-user-mode surround<ret>"  -docstring 'enter surround
 map global normal M ''
 map global normal <a-m> ''
 map global normal <a-M> ''
-map global surround s ':surround<ret>' -docstring 'surround'
-map global surround d ':delete-surround<ret>' -docstring 'delete'
+map global surround s ':surround<ret>'               -docstring 'surround'
+map global surround d ':delete-surround<ret>'        -docstring 'delete'
 map global surround t ':select-surrounding-tag<ret>' -docstring 'select tag'
-map global surround r ':change-surround<ret>' -docstring 'change'
-map global surround i ':lsp-selection-range<ret>' -docstring 'lsp select range'
+map global surround r ':change-surround<ret>'        -docstring 'change'
+map global surround i ':lsp-selection-range<ret>'    -docstring 'lsp select range'
 
 #
 # Surround

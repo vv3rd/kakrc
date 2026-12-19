@@ -1,3 +1,5 @@
+provide-module surround %{
+
 define-command surround %{
 	_surrounder-info 'surround'
 	on-key %{ eval %sh{
@@ -244,3 +246,7 @@ define-command -hidden _select-boundary-of-surrounding-tag %{
 	}
 	execute-keys '<a-S>'
 }
+
+}
+
+require-module surround

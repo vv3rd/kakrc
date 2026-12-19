@@ -70,6 +70,7 @@ evaluate-commands %sh{
         face global Default            ${fg},${bg}
         face global PrimarySelection   ,${bg2}+g
         face global SecondarySelection ,${bg2}+g
+        face global PhantomSelection   rgb:000000,${green}+F
         face global LineNumbers        ${bg2}
         face global LineNumberCursor   ${yellow},${bg1}
         face global LineNumbersWrapped ${bg1}
