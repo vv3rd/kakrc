@@ -24,11 +24,9 @@ define-command delete-surround %!
 	^@
 !
 
-define-command delete-surrounding-pair -params 1 %{ eval %sh{
-	selections="$kak_selections_desc"
-	echo '_select-surrounding-pair %arg{1}'
-	echo 'execute-keys d'
-	echo "select $selections"
+define-command delete-surrounding-pair -params 1 %{ evaluate-commands -draft %{
+	_select-surrounding-pair %arg{1}
+	execute-keys d
 
 }}
 
@@ -131,11 +129,10 @@ define-command -hidden _change-surrounding-pair -params 1 %{ eval %sh{
 	echo _change-surround-info
 	echo "on-key %{
 		select $selections
-		evaluate-commands -itersel %{
+		evaluate-commands -itersel -draft %{
             _select-arround-pair %arg{1}
 			_impl-surround _change-surround %val{key}
 		}
-		select $selections
 	}"
 }}
 define-command -hidden -params 2 _change-surround %{ execute-keys "i<del>%arg{1}<esc>a<backspace>%arg{2}<esc>" }
