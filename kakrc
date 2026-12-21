@@ -302,14 +302,14 @@ alias global glg git-history
 define-command git-history-prev-commit -docstring "go to next commit hash" %{
     # there's a zero-width space in this pattern
     execute-keys %{
-        <a-/>​([\da-z]{9})​
+        <a-/>​([\da-z]{6,})​
         1s<ret>
     }
 }
 define-command git-history-next-commit -docstring "go to next commit hash" %{
     # there's a zero-width space in this pattern
     execute-keys %{
-        /​([\da-z]{9})​
+        /​([\da-z]{6,})​
         1s<ret>
     }
 }
